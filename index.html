@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<!--
+E-Biz-Shop — Single-file HTML/CSS/JS
+- A complete, responsive e-commerce landing page using only basic HTML, CSS and vanilla JavaScript.
+- Features: product gallery, add-to-cart, cart drawer with quantity controls, localStorage persistence, simple checkout modal (no payments), responsive layout, uses online images (Unsplash).
+- Save this file as `index.html` and open in a browser. No build tools required.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>E-Biz Shop — Basic HTML/CSS/JS</title>
+    <style>
+      :root {
+        --indigo: #4f46e5;
+        --sky: #06b6d4;
+        --muted: #6b7280;
+        --card: #ffffff;
+        --bg: #f8fafc;
+        --glass: rgba(255, 255, 255, 0.6);
+        --accent: #ef4444;
+        --radius: 14px;
+        --shadow: 0 6px 20px rgba(16, 24, 40, 0.08);
+        --max-w: 1100px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: Inter, ui-sans-serif, system-ui, Segoe UI, Roboto,
+          "Helvetica Neue", Arial;
+        margin: 0;
+        background: var(--bg);
+        color: #0f172a;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+      }
+
+      /* layout */
+      .container {
+        max-width: var(--max-w);
+        margin: 0 auto;
+        padding: 28px;
+      }
+      header {
+        background: linear-gradient(90deg, var(--sky), var(--indigo));
+        color: white;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 24px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        width: 46px;
+        height: 46px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 18px;
+      }
+      nav {
+        display: none;
+      }
+      .search {
+        background: rgba(255, 255, 255, 0.12);
+        padding: 6px 10px;
+        border-radius: 10px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .search input {
+        background: transparent;
+        border: 0;
+        outline: 0;
+        color: white;
+      }
+
+      /* hero */
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        align-items: center;
+        padding: 44px 24px;
+      }
+      .hero-card {
+        background: linear-gradient(180deg, #fff, #f8fafc);
+        border-radius: 16px;
+        padding: 26px;
+        box-shadow: var(--shadow);
+        display: flex;
+        gap: 20px;
+        align-items: center;
+      }
+      .hero-text h2 {
+        margin: 0 0 8px 0;
+        font-size: 28px;
+      }
+      .hero-text p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .cta {
+        margin-top: 14px;
+        display: flex;
+        gap: 10px;
+      }
+      .btn {
+        background: var(--indigo);
+        color: white;
+        border: 0;
+        padding: 10px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .btn.alt {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid #e6e9ef;
+      }
+
+      /* products */
+      .products {
+        margin-top: 26px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        gap: 18px;
+      }
+      @media (min-width: 640px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (min-width: 980px) {
+        .grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      .card {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 12px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+      }
+      .img-wrap {
+        height: 220px;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #eee;
+      }
+      .img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .card h3 {
+        margin: 12px 0 6px 0;
+        font-size: 16px;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .price {
+        font-weight: 700;
+      }
+      .add {
+        background: linear-gradient(90deg, var(--indigo), #6366f1);
+        color: white;
+        border: 0;
+        padding: 8px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      /* cart drawer */
+      .cart-btn {
+        position: relative;
+        background: transparent;
+        border: 2px solid rgba(255, 255, 255, 0.12);
+        color: white;
+        padding: 8px 10px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .cart-count {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: var(--accent);
+        color: white;
+        border-radius: 50%;
+        width: 22px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+      }
+
+      .drawer {
+        position: fixed;
+        right: 18px;
+        top: 80px;
+        width: 360px;
+        max-width: 92%;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 20px 60px rgba(2, 6, 23, 0.3);
+        transform: translateX(12px);
+        transition: transform 0.25s ease, opacity 0.25s ease;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .drawer.open {
+        transform: translateX(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .drawer .body {
+        padding: 16px;
+        max-height: 70vh;
+        overflow: auto;
+      }
+      .drawer h4 {
+        margin: 0 0 8px 0;
+      }
+      .cart-item {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 12px;
+        align-items: center;
+      }
+      .cart-item img {
+        width: 64px;
+        height: 64px;
+        object-fit: cover;
+        border-radius: 8px;
+      }
+      .qty {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .qty button {
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1px solid #e6e9ef;
+        background: #fafafa;
+        cursor: pointer;
+      }
+      .cart-foot {
+        padding: 16px;
+        border-top: 1px dashed #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .checkout {
+        background: var(--accent);
+        color: white;
+        border: 0;
+        padding: 10px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      /* footer */
+      footer {
+        padding: 22px 0;
+        text-align: center;
+        color: var(--muted);
+      }
+
+      /* small helpers */
+      .muted {
+        color: var(--muted);
+      }
+      .pill {
+        background: #f1f5f9;
+        padding: 6px 8px;
+        border-radius: 999px;
+      }
+      .badge {
+        background: #eef2ff;
+        color: #4338ca;
+        padding: 6px 10px;
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container top">
+        <div class="brand">
+          <div class="logo">EB</div>
+          <div>
+            <h1>E-Biz Shop</h1>
+            <div style="font-size: 12px; color: rgba(255, 255, 255, 0.9)">
+              Curated goods • Fast delivery
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a href="#" style="margin-right: 12px; color: white; opacity: 0.95"
+            >Home</a
+          >
+          <a href="#products" style="color: white; opacity: 0.95">Shop</a>
+        </nav>
+
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div class="search" title="search">
+            <input
+              id="search"
+              placeholder="Search products..."
+              aria-label="Search"
+            />
+            🔍
+          </div>
+          <button id="cartBtn" class="cart-btn" aria-label="Open cart">
+            🛒
+            <div id="cartCount" class="cart-count" style="display: none">0</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div class="container hero-card">
+          <div style="flex: 1" class="hero-text">
+            <div class="badge">New arrivals</div>
+            <h2>Find beautiful, useful things — shipped fast</h2>
+            <p class="muted">
+              Quality goods selected with care. Free returns for 30 days.
+            </p>
+            <div class="cta">
+              <button class="btn" id="shopNow">Shop products</button>
+              <button class="btn alt">Learn more</button>
+            </div>
+
+            <div
+              style="
+                margin-top: 18px;
+                display: flex;
+                gap: 10px;
+                font-size: 14px;
+                color: var(--muted);
+              "
+            >
+              <div>
+                <strong>Free</strong><br /><span class="muted"
+                  >shipping over $75</span
+                >
+              </div>
+              <div>
+                <strong>30‑Day</strong><br /><span class="muted">returns</span>
+              </div>
+              <div>
+                <strong>Support</strong><br /><span class="muted">24/7</span>
+              </div>
+            </div>
+          </div>
+          <div style="width: 420px; max-width: 45%">
+            <img
+              src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1200&auto=format&fit=crop"
+              alt="hero"
+              style="
+                width: 100%;
+                border-radius: 12px;
+                display: block;
+                box-shadow: var(--shadow);
+              "
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        "
+      >
+        <div>
+          <h2 style="margin: 0 0 6px 0">Featured products</h2>
+          <div class="muted">Hand-picked for you</div>
+        </div>
+        <div class="pill">Sort: Popular</div>
+      </section>
+
+      <section id="products" class="products">
+        <div id="grid" class="grid">
+          <!-- product cards inserted by JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- cart drawer -->
+    <aside id="drawer" class="drawer" aria-hidden="true">
+      <div class="body">
+        <h4>Your cart</h4>
+        <div id="cartItems"></div>
+      </div>
+      <div class="cart-foot">
+        <div>
+          <div style="font-size: 13px; color: var(--muted)">Subtotal</div>
+          <div id="subtotal" style="font-weight: 700; font-size: 18px">
+            $0.00
+          </div>
+        </div>
+        <div>
+          <button id="checkoutBtn" class="checkout">Checkout</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- simple modal for checkout confirmation -->
+    <div
+      id="modal"
+      style="
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(2, 6, 23, 0.5);
+      "
+    >
+      <div
+        style="
+          background: white;
+          border-radius: 12px;
+          padding: 20px;
+          width: 90%;
+          max-width: 420px;
+          box-shadow: var(--shadow);
+        "
+      >
+        <h3>Checkout</h3>
+        <p class="muted">This is a demo checkout. No payments are processed.</p>
+        <div
+          style="
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 14px;
+          "
+        >
+          <button
+            id="closeModal"
+            class="btn alt"
+            style="background: #fff; border: 1px solid #edf2f7"
+          >
+            Close
+          </button>
+          <button id="confirm" class="btn">Confirm order</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="container">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+          "
+        >
+          <div class="muted">
+            © E‑Biz Shop — Built with ❤️ using HTML/CSS/JS
+          </div>
+          <div class="muted">Images: Unsplash</div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Sample product data
+      const PRODUCTS = [
+        {
+          id: "p1",
+          title: "Aero Sneakers",
+          price: 79,
+          rating: 4.6,
+          img: "https://believeintherun.com/wp-content/uploads/2025/05/Skechers-Aero-Burst-side.jpg",
+          desc: "Lightweight runner sneakers built for daily comfort.",
+        },
+        {
+          id: "p2",
+          title: "Minimal Leather Backpack",
+          price: 129,
+          rating: 4.8,
+          img: "https://images.unsplash.com/photo-1519744792095-2f2205e87b6f?q=80&w=1200&auto=format&fit=crop",
+          desc: "Sleek, durable backpack for work and travel.",
+        },
+        {
+          id: "p3",
+          title: "Nordic Mug Set",
+          price: 29,
+          rating: 4.4,
+          img: "https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?q=80&w=1200&auto=format&fit=crop",
+          desc: "Pair of ceramic mugs with matte finish.",
+        },
+        {
+          id: "p4",
+          title: "Studio Headphones",
+          price: 199,
+          rating: 4.7,
+          img: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=1200&auto=format&fit=crop",
+          desc: "Noise-isolating over-ear headphones with deep bass.",
+        },
+        {
+          id: "p5",
+          title: "Compact Wireless Keyboard",
+          price: 59,
+          rating: 4.3,
+          img: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=1200&auto=format&fit=crop",
+          desc: "Slim Bluetooth keyboard with long battery life.",
+        },
+        {
+          id: "p6",
+          title: "Ceramic Planter",
+          price: 24,
+          rating: 4.5,
+          img: "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?q=80&w=1200&auto=format&fit=crop",
+          desc: "Hand-glazed planter for indoor greenery.",
+        },
+      ];
+
+      // Cart state persisted in localStorage
+      const CART_KEY = "ebiz_cart_v1";
+      let cart = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
+
+      const grid = document.getElementById("grid");
+      const cartBtn = document.getElementById("cartBtn");
+      const drawer = document.getElementById("drawer");
+      const cartItemsEl = document.getElementById("cartItems");
+      const cartCountEl = document.getElementById("cartCount");
+      const subtotalEl = document.getElementById("subtotal");
+      const shopNow = document.getElementById("shopNow");
+      const modal = document.getElementById("modal");
+      const checkoutBtn = document.getElementById("checkoutBtn");
+      const confirm = document.getElementById("confirm");
+      const closeModal = document.getElementById("closeModal");
+      const searchInput = document.getElementById("search");
+
+      function formatCurrency(n) {
+        return "$" + n.toFixed(2);
+      }
+
+      function saveCart() {
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        updateCartUI();
+      }
+
+      function addToCart(productId) {
+        const p = PRODUCTS.find((x) => x.id === productId);
+        if (!p) return;
+        if (cart[productId]) cart[productId].qty += 1;
+        else cart[productId] = { ...p, qty: 1 };
+        saveCart();
+        openDrawer();
+      }
+
+      function removeFromCart(productId) {
+        delete cart[productId];
+        saveCart();
+      }
+
+      function changeQty(productId, delta) {
+        if (!cart[productId]) return;
+        cart[productId].qty += delta;
+        if (cart[productId].qty < 1) delete cart[productId];
+        saveCart();
+      }
+
+      function cartTotals() {
+        const items = Object.values(cart);
+        const count = items.reduce((s, i) => s + i.qty, 0);
+        const total = items.reduce((s, i) => s + i.qty * i.price, 0);
+        return { count, total, items };
+      }
+
+      function updateCartUI() {
+        const { count, total, items } = cartTotals();
+        if (count > 0) {
+          cartCountEl.style.display = "flex";
+          cartCountEl.textContent = count;
+        } else {
+          cartCountEl.style.display = "none";
+        }
+        subtotalEl.textContent = formatCurrency(total);
+
+        cartItemsEl.innerHTML = "";
+        if (items.length === 0) {
+          cartItemsEl.innerHTML =
+            '<div class="muted">Your cart is empty.</div>';
+          return;
+        }
+
+        items.forEach((it) => {
+          const div = document.createElement("div");
+          div.className = "cart-item";
+          div.innerHTML = `
+          <img src="${it.img}" alt="${it.title}">
+          <div style="flex:1">
+            <div style="font-weight:700">${it.title}</div>
+            <div class="muted" style="font-size:13px">${formatCurrency(
+              it.price
+            )} • ⭐ ${it.rating}</div>
+            <div class="qty" style="margin-top:8px">
+              <button data-act="dec" data-id="${it.id}">−</button>
+              <div style="min-width:28px; text-align:center">${it.qty}</div>
+              <button data-act="inc" data-id="${it.id}">+</button>
+              <button data-act="del" data-id="${
+                it.id
+              }" style="margin-left:8px; background:transparent; border:0; color:var(--accent); cursor:pointer">Remove</button>
+            </div>
+          </div>
+        `;
+          cartItemsEl.appendChild(div);
+        });
+
+        // attach handlers
+        cartItemsEl.querySelectorAll("button[data-act]").forEach((b) => {
+          b.addEventListener("click", (e) => {
+            const id = b.getAttribute("data-id");
+            const act = b.getAttribute("data-act");
+            if (act === "inc") changeQty(id, 1);
+            if (act === "dec") changeQty(id, -1);
+            if (act === "del") removeFromCart(id);
+          });
+        });
+      }
+
+      function buildProducts(list) {
+        grid.innerHTML = "";
+        list.forEach((p) => {
+          const c = document.createElement("div");
+          c.className = "card";
+          c.innerHTML = `
+          <div class="img-wrap"><img loading="lazy" src="${p.img}" alt="${
+            p.title
+          }"></div>
+          <h3>${p.title}</h3>
+          <div class="muted" style="font-size:13px">${p.desc}</div>
+          <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center">
+            <div>
+              <div class="price">${formatCurrency(p.price)}</div>
+              <div class="muted" style="font-size:13px">⭐ ${p.rating}</div>
+            </div>
+            <div>
+              <button class="add" data-id="${p.id}">Add</button>
+            </div>
+          </div>
+        `;
+          grid.appendChild(c);
+        });
+
+        // attach add handlers
+        grid
+          .querySelectorAll("button.add")
+          .forEach((b) =>
+            b.addEventListener("click", () =>
+              addToCart(b.getAttribute("data-id"))
+            )
+          );
+      }
+
+      function openDrawer() {
+        drawer.classList.add("open");
+        drawer.setAttribute("aria-hidden", "false");
+      }
+      function closeDrawer() {
+        drawer.classList.remove("open");
+        drawer.setAttribute("aria-hidden", "true");
+      }
+
+      cartBtn.addEventListener("click", () => {
+        if (drawer.classList.contains("open")) closeDrawer();
+        else openDrawer();
+      });
+
+      // close drawer when clicking outside
+      document.addEventListener("click", (e) => {
+        if (!drawer.classList.contains("open")) return;
+        const path = e.composedPath ? e.composedPath() : e.path || [];
+        if (!path.includes(drawer) && !path.includes(cartBtn)) closeDrawer();
+      });
+
+      // checkout modal
+      checkoutBtn.addEventListener("click", () => {
+        modal.style.display = "flex";
+      });
+      closeModal.addEventListener("click", () => {
+        modal.style.display = "none";
+      });
+      confirm.addEventListener("click", () => {
+        // demo: clear cart and show thank you
+        cart = {};
+        saveCart();
+        modal.style.display = "none";
+        alert("Thank you! Your order has been placed (demo).");
+      });
+
+      // search
+      searchInput.addEventListener("input", () => {
+        const q = searchInput.value.trim().toLowerCase();
+        if (!q) buildProducts(PRODUCTS);
+        else
+          buildProducts(
+            PRODUCTS.filter(
+              (p) =>
+                p.title.toLowerCase().includes(q) ||
+                p.desc.toLowerCase().includes(q)
+            )
+          );
+      });
+
+      // shop now scroll
+      document.getElementById("shopNow").addEventListener("click", () => {
+        document
+          .getElementById("products")
+          .scrollIntoView({ behavior: "smooth" });
+      });
+
+      // initialization
+      buildProducts(PRODUCTS);
+      updateCartUI();
+
+      // expose some helpers for debugging
+      window.EBIZ = { addToCart, cart, saveCart };
+    </script>
+  </body>
+</html>
